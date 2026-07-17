@@ -1,0 +1,7 @@
+{:repository/id etzhayyim/com-etzhayyim-organisms
+ :repository/category :actor-runtime
+ :canonical-format :edn
+ :runtime-language :python
+ :external-wire-formats #{:atproto-json}
+ :persistence :in-memory-simulation
+ :dependencies {}}
