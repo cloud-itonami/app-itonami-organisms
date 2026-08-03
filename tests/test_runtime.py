@@ -8,13 +8,16 @@ intentionally-disabled kotodama Council-gated cell stubs. Pure stdlib.
 Run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest tests/ -q
 """
 import pathlib
+import json
 import sys
+from types import SimpleNamespace
 
 ACTOR_DIR = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ACTOR_DIR))
 
 from runtime import Koke, Kabi, Hoshi, OrganismRuntime  # noqa: E402
 from environment import LocalEcosystemPDS  # noqa: E402
+from persistence import EdnBridgePersistence  # noqa: E402
 
 ENV_DID = "did:web:environment.etzhayyim.local"
 
@@ -30,6 +33,26 @@ class MemoryPersistence:
     def append(self, owner, transaction):
         self.transactions.append((owner, transaction))
         self.states[owner] = transaction["state"]
+
+
+class FakeEdnBridge:
+    def __init__(self):
+        self.events = {}
+        self.calls = []
+
+    def __call__(self, argv, **options):
+        self.calls.append((argv, options))
+        operation, _state_file, stream = argv[-3:]
+        if operation == "append":
+            event = json.loads(options["input"])
+            self.events.setdefault(stream, []).append(event)
+            value = {**event, "seq": len(self.events[stream])}
+        elif operation == "latest":
+            values = self.events.get(stream, [])
+            value = ({**values[-1], "seq": len(values)} if values else None)
+        else:
+            raise AssertionError(operation)
+        return SimpleNamespace(returncode=0, stdout=json.dumps(value), stderr="")
 
 
 # ── lexicon-shaped outputs ───────────────────────────────────────────────────
@@ -68,6 +91,45 @@ def test_injected_append_port_restores_state_after_restart():
     assert restarted.mass == first.mass
     assert restarted.genesis == first.genesis
     assert len(persistence.transactions) == 2
+
+
+def test_concrete_edn_bridge_port_restores_without_python_parsing_edn(tmp_path):
+    state_file = tmp_path / "state.edn"
+    state_file.write_text("{:agent/note \"unknown EDN stays host-owned\"}\n")
+    bridge = FakeEdnBridge()
+    persistence = EdnBridgePersistence(
+        state_file, "organism", ("bridge",), runner=bridge
+    )
+    did = "did:web:koke.bridge"
+    first = Koke(did, ENV_DID, persistence=persistence)
+    first.tick()
+    restarted = Koke(did, ENV_DID, persistence=persistence)
+    assert restarted.mass == first.mass
+    assert restarted.tick_count == 1
+    assert all(call[1]["capture_output"] for call in bridge.calls)
+    assert all("shell" not in call[1] for call in bridge.calls)
+
+
+def test_repository_environment_is_required_and_scopes_each_owner(tmp_path):
+    state_file = tmp_path / "state.edn"
+    state_file.write_text("{}\n")
+    bridge = FakeEdnBridge()
+    persistence = EdnBridgePersistence.from_environment(
+        {"KOTOBA_REPOSITORY_STATE_FILE": str(state_file),
+         "KOTOBA_REPOSITORY_STREAM": "actor/organisms",
+         "KOTOBA_EDN_PERSIST_BRIDGE": "bridge --safe"},
+        runner=bridge,
+    )
+    Koke("did:web:one", ENV_DID, persistence).tick()
+    Kabi("did:web:two", ENV_DID, persistence).tick()
+    assert set(bridge.events) == {
+        "actor/organisms/did:web:one", "actor/organisms/did:web:two"
+    }
+    try:
+        EdnBridgePersistence.from_environment({}, runner=bridge)
+        assert False, "missing state coordinate must fail closed"
+    except ValueError as error:
+        assert "KOTOBA_REPOSITORY_STATE_FILE" in str(error)
 
 
 def test_agent_query_reads_only_local_datom_projection():
