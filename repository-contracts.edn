@@ -3,5 +3,11 @@
  :canonical-format :edn
  :runtime-language :python
  :external-wire-formats #{:atproto-json}
- :persistence :in-memory-simulation
- :dependencies {}}
+ :query {:location :local
+         :api :datomic-datascript-subset
+         :remote-capability? false}
+ :persistence {:local-projection :plaintext-edn
+               :mutation-membrane :reconcile
+               :remote :injected-sealed-append-port
+               :host-stack [:kagi :kotobase :datalad]}
+ :dependencies {:crypto :host-owned}}

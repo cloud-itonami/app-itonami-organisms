@@ -19,6 +19,19 @@ from environment import LocalEcosystemPDS  # noqa: E402
 ENV_DID = "did:web:environment.etzhayyim.local"
 
 
+class MemoryPersistence:
+    def __init__(self):
+        self.states = {}
+        self.transactions = []
+
+    def load_latest(self, owner):
+        return self.states.get(owner)
+
+    def append(self, owner, transaction):
+        self.transactions.append((owner, transaction))
+        self.states[owner] = transaction["state"]
+
+
 # ── lexicon-shaped outputs ───────────────────────────────────────────────────
 
 def test_profile_matches_organism_lexicon_shape():
@@ -41,6 +54,47 @@ def test_tick_signal_shape_and_monotonic_tick():
     base = OrganismRuntime("saikin", "did:web:base.test", ENV_DID)
     s = base.tick()
     assert s["action"] == "idle" and "targetUri" not in s
+
+
+def test_injected_append_port_restores_state_after_restart():
+    persistence = MemoryPersistence()
+    did = "did:web:koke.persisted"
+    first = Koke(did, ENV_DID, persistence=persistence)
+    first.tick()
+    first.tick()
+
+    restarted = Koke(did, ENV_DID, persistence=persistence)
+    assert restarted.tick_count == 2
+    assert restarted.mass == first.mass
+    assert restarted.genesis == first.genesis
+    assert len(persistence.transactions) == 2
+
+
+def test_agent_query_reads_only_local_datom_projection():
+    persistence = MemoryPersistence()
+    organism = Kabi("did:web:kabi.local-query", ENV_DID, persistence=persistence)
+    assert organism.query_local("motif", "kabi") == (
+        ("did:web:kabi.local-query", "kabi"),
+    )
+    assert organism.query_local("mass") == (("did:web:kabi.local-query", 5),)
+    assert persistence.transactions == []
+
+
+def test_restore_rejects_cross_owner_state():
+    persistence = MemoryPersistence()
+    persistence.states["did:web:koke.expected"] = {
+        "did": "did:web:koke.attacker",
+        "motif": "koke",
+        "environment": ENV_DID,
+        "genesis": "2026-01-01T00:00:00+00:00",
+        "mass": 99,
+        "tick": 9,
+    }
+    try:
+        Koke("did:web:koke.expected", ENV_DID, persistence=persistence)
+        assert False, "cross-owner state must fail closed"
+    except ValueError as error:
+        assert "does not belong" in str(error)
 
 
 # ── motif metabolism invariants ──────────────────────────────────────────────

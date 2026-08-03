@@ -1,20 +1,71 @@
 import json
 import time
 from datetime import datetime, timezone
-from typing import Literal, Optional
+from typing import Any, Literal, Mapping, Optional, Protocol
 
 Motif = Literal["koke", "kabi", "hoshi", "saikin"]
+
+
+class PersistencePort(Protocol):
+    """Host-owned persistence boundary.
+
+    Implementations append canonical state transactions and return the latest
+    decrypted local projection. Kagi/Kotobase/DataLad and all key material stay
+    outside this Python organism runtime.
+    """
+
+    def load_latest(self, owner: str) -> Optional[Mapping[str, Any]]: ...
+
+    def append(self, owner: str, transaction: Mapping[str, Any]) -> None: ...
 
 class OrganismRuntime:
     """Base runtime logic for an artificial organism."""
     
-    def __init__(self, motif: Motif, did: str, environment_did: str, initial_mass: int = 10):
+    def __init__(self, motif: Motif, did: str, environment_did: str,
+                 initial_mass: int = 10,
+                 persistence: Optional[PersistencePort] = None):
         self.motif = motif
         self.did = did
         self.environment = environment_did
         self.mass = initial_mass
         self.tick_count = 0
         self.genesis = datetime.now(tz=timezone.utc).isoformat()
+        self._persistence = persistence
+        if persistence is not None:
+            restored = persistence.load_latest(did)
+            if restored is not None:
+                self._restore(restored)
+
+    def _restore(self, state: Mapping[str, Any]) -> None:
+        """Restore only this organism's explicit, locally queryable state."""
+        if state.get("did") != self.did or state.get("motif") != self.motif:
+            raise ValueError("persistence state does not belong to this organism")
+        self.mass = int(state["mass"])
+        self.tick_count = int(state["tick"])
+        self.genesis = str(state["genesis"])
+
+    def state(self) -> dict[str, Any]:
+        """Canonical logical projection; the host encodes it as safe EDN."""
+        return {
+            "did": self.did,
+            "motif": self.motif,
+            "environment": self.environment,
+            "genesis": self.genesis,
+            "mass": self.mass,
+            "tick": self.tick_count,
+        }
+
+    def local_datoms(self) -> tuple[tuple[str, str, Any], ...]:
+        """Datomic/DataScript-shaped EAV tuples for agent-local querying."""
+        return tuple((self.did, key, value) for key, value in self.state().items())
+
+    def query_local(self, attribute: str, value: Any = None) -> tuple[tuple[str, Any], ...]:
+        """Small local projection query; never delegates a query to remote."""
+        matches = []
+        for entity, key, candidate in self.local_datoms():
+            if key == attribute and (value is None or candidate == value):
+                matches.append((entity, candidate))
+        return tuple(matches)
 
     def get_profile(self) -> dict:
         """Returns the com.etzhayyim.ecosystem.organism record."""
@@ -43,6 +94,12 @@ class OrganismRuntime:
         }
         if target:
             signal["targetUri"] = target
+
+        if self._persistence is not None:
+            self._persistence.append(
+                self.did,
+                {"op": "state/put", "state": self.state(), "signal": signal},
+            )
             
         return signal
 
@@ -54,8 +111,9 @@ class OrganismRuntime:
 class Koke(OrganismRuntime):
     """苔 (Moss) - Autotroph: Generates mass slowly from the environment, eventually growing."""
     
-    def __init__(self, did: str, env_did: str):
-        super().__init__("koke", did, env_did, initial_mass=2)
+    def __init__(self, did: str, env_did: str,
+                 persistence: Optional[PersistencePort] = None):
+        super().__init__("koke", did, env_did, initial_mass=2, persistence=persistence)
         
     def metabolize(self) -> tuple[str, Optional[str]]:
         self.mass += 1  # Photosynthesis / absorbing ambient moisture
@@ -68,8 +126,9 @@ class Koke(OrganismRuntime):
 class Kabi(OrganismRuntime):
     """カビ (Mold) - Heterotroph/Decomposer: Consumes Koke or other organic matter."""
     
-    def __init__(self, did: str, env_did: str):
-        super().__init__("kabi", did, env_did, initial_mass=5)
+    def __init__(self, did: str, env_did: str,
+                 persistence: Optional[PersistencePort] = None):
+        super().__init__("kabi", did, env_did, initial_mass=5, persistence=persistence)
         
     def metabolize(self) -> tuple[str, Optional[str]]:
         # In a real ecosystem, Kabi would query the Environment PDS to find nearby Koke.
@@ -88,8 +147,9 @@ class Kabi(OrganismRuntime):
 class Hoshi(OrganismRuntime):
     """胞子 (Spore) - Dispersal/Dormant state: Drifts and slowly decays until it germinates."""
     
-    def __init__(self, did: str, env_did: str):
-        super().__init__("hoshi", did, env_did, initial_mass=3)
+    def __init__(self, did: str, env_did: str,
+                 persistence: Optional[PersistencePort] = None):
+        super().__init__("hoshi", did, env_did, initial_mass=3, persistence=persistence)
         
     def metabolize(self) -> tuple[str, Optional[str]]:
         if self.mass > 0:
