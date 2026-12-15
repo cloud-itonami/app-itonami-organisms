@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-organisms
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiorganismregistry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-organisms")
+  (:iri-base "https://itonami.cloud/ns/itonami-organism-registry#")
+
+  (class :itonami-organism-registry/OrganismSpecimen
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-organism-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-organism-registry/entityId)
+    (:required [:itonami-organism-registry/entityId :itonami-organism-registry/taxonomicName :itonami-organism-registry/commonName :itonami-organism-registry/kingdom :itonami-organism-registry/collectionDate :itonami-organism-registry/isActive])
+    (:invariant "A specimen must have at least one GenomicProfile before transitioning to active analysis state.")
+    (:meaning "Governs the lifecycle state transitions of an OrganismSpecimen from registration through active analysis to archival."))
+
+  (class :itonami-organism-registry/GenomicProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-organism-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-organism-registry/entityId)
+    (:required [:itonami-organism-registry/entityId :itonami-organism-registry/sequencingMethod :itonami-organism-registry/coverageDepth :itonami-organism-registry/assemblyQualityScore :itonami-organism-registry/lastUpdated])
+    (:invariant "A PersistenceRecord cannot reference a StorageProfile that is not currently active.")
+    (:meaning "Ensures that all PersistenceRecords maintain referential integrity with their associated StorageProfile and RuntimeEnvironment."))
+
+  (class :itonami-organism-registry/PersistenceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-organism-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-organism-registry/entityId)
+    (:required [:itonami-organism-registry/entityId :itonami-organism-registry/storageProfileId :itonami-organism-registry/operationType :itonami-organism-registry/recordCount :itonami-organism-registry/completedAt])
+    (:invariant "No specimen may be modified if its governing contract is in deprecated state.")
+    (:meaning "Enforces that all organism data operations comply with the active RepositoryContract governing the specimen."))
+
+  (class :itonami-organism-registry/RuntimeEnvironment
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-organism-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-organism-registry/entityId)
+    (:required [:itonami-organism-registry/entityId :itonami-organism-registry/environmentName :itonami-organism-registry/pythonVersion :itonami-organism-registry/isHealthy :itonami-organism-registry/lastHealthCheck])
+    (:invariant "Persistence operations must not execute against an environment where isHealthy is false.")
+    (:meaning "Monitors and enforces health status of RuntimeEnvironment instances used for persistence operations."))
+
+  (class :itonami-organism-registry/RepositoryContract
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-organism-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-organism-registry/entityId)
+    (:required [:itonami-organism-registry/entityId :itonami-organism-registry/contractName :itonami-organism-registry/version :itonami-organism-registry/isActive :itonami-organism-registry/effectiveDate])
+    (:invariant "Data older than retentionDays must be flagged for archival before deletion.")
+    (:meaning "Enforces data retention policies defined in StorageProfile against all associated genomic and specimen data."))
+
+  (class :itonami-organism-registry/StorageProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-organism-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-organism-registry/entityId)
+    (:required [:itonami-organism-registry/entityId :itonami-organism-registry/backendType :itonami-organism-registry/retentionDays :itonami-organism-registry/compressionEnabled :itonami-organism-registry/lastModified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Configuration profile defining storage backend and parameters for organism data."))
+
+  (relation :itonami-organism-registry/hasGenomicProfile
+    (:from :itonami-organism-registry/OrganismSpecimen)
+    (:to :itonami-organism-registry/GenomicProfile)
+    (:foreign-key :itonami-organism-registry/entityId))
+
+  (relation :itonami-organism-registry/usesStorageProfile
+    (:from :itonami-organism-registry/PersistenceRecord)
+    (:to :itonami-organism-registry/StorageProfile)
+    (:foreign-key :itonami-organism-registry/entityId))
+
+  (relation :itonami-organism-registry/governedByContract
+    (:from :itonami-organism-registry/OrganismSpecimen)
+    (:to :itonami-organism-registry/RepositoryContract)
+    (:foreign-key :itonami-organism-registry/entityId))
+
+  (relation :itonami-organism-registry/runsInEnvironment
+    (:from :itonami-organism-registry/PersistenceRecord)
+    (:to :itonami-organism-registry/RuntimeEnvironment)
+    (:foreign-key :itonami-organism-registry/entityId))
+
+  (relation :itonami-organism-registry/storesInProfile
+    (:from :itonami-organism-registry/GenomicProfile)
+    (:to :itonami-organism-registry/StorageProfile)
+    (:foreign-key :itonami-organism-registry/entityId))
+
+  (action :itonami-organism-registry/register-organism-specimen
+    (:target :itonami-organism-registry/OrganismSpecimen)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new biological specimen into the Itonami organism registry with taxonomic metadata."))
+
+  (action :itonami-organism-registry/update-genomic-profile
+    (:target :itonami-organism-registry/GenomicProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates sequencing metrics and quality scores for an existing genomic profile."))
+
+  (action :itonami-organism-registry/archive-persistence-record
+    (:target :itonami-organism-registry/PersistenceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a persistence record as archived and transitions it out of active storage."))
+
+  (action :itonami-organism-registry/activate-runtime-environment
+    (:target :itonami-organism-registry/RuntimeEnvironment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a runtime environment and triggers an initial health check."))
+
+  (action :itonami-organism-registry/deprecate-repository-contract
+    (:target :itonami-organism-registry/RepositoryContract)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a repository contract as deprecated and schedules its retirement."))
+
+  (action :itonami-organism-registry/rotate-storage-profile
+    (:target :itonami-organism-registry/StorageProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates storage backend configuration and increments the profile version."))
+
+)
