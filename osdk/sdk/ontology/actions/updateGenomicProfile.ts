@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateGenomicProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assemblyQualityScore: {
-      displayName: 'AssemblyQualityScore';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     coverageDepth: {
       displayName: 'CoverageDepth';
@@ -53,11 +53,29 @@ export namespace updateGenomicProfile {
       nullable: false;
       type: 'string';
     };
+    isVerified: {
+      displayName: 'IsVerified';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     lastUpdated: {
       displayName: 'LastUpdated';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sequencingMethod: {
       displayName: 'SequencingMethod';
@@ -80,10 +98,10 @@ export namespace updateGenomicProfile {
   };
 
   /**
-   * Updates sequencing metrics and quality scores for an existing genomic profile.
+   * Updates the sequencing method, coverage depth, and validation digest of an existing genomic profile.
    */
   export interface Params {
-    readonly assemblyQualityScore: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly coverageDepth: ActionParam.PrimitiveType<'double'>;
 
@@ -97,7 +115,13 @@ export namespace updateGenomicProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
+
     readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sequencingMethod: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace updateGenomicProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates sequencing metrics and quality scores for an existing genomic profile.
+     * Updates the sequencing method, coverage depth, and validation digest of an existing genomic profile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateGenomicProfile.Params,
@@ -124,20 +148,23 @@ export namespace updateGenomicProfile {
 }
 
 /**
- * Updates sequencing metrics and quality scores for an existing genomic profile.
+ * Updates the sequencing method, coverage depth, and validation digest of an existing genomic profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} assemblyQualityScore
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} coverageDepth
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sequencingMethod
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace updateGenomicProfile {
 export interface updateGenomicProfile extends ActionDefinition<updateGenomicProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateGenomicProfile';
-    description: 'Updates sequencing metrics and quality scores for an existing genomic profile.';
+    description: 'Updates the sequencing method, coverage depth, and validation digest of an existing genomic profile.';
     displayName: 'Update Genomic Profile';
     modifiedEntities: {
       GenomicProfile: {

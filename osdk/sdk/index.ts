@@ -13,6 +13,8 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   GenomicProfile,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OrganismSpecimen,
   PersistenceRecord,
   RepositoryContract,

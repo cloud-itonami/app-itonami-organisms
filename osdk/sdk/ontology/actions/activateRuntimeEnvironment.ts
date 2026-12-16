@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateRuntimeEnvironment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,22 +59,22 @@ export namespace activateRuntimeEnvironment {
       nullable: false;
       type: 'string';
     };
-    isHealthy: {
-      displayName: 'IsHealthy';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastHealthCheck: {
-      displayName: 'LastHealthCheck';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    pythonVersion: {
-      displayName: 'PythonVersion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +92,13 @@ export namespace activateRuntimeEnvironment {
   };
 
   /**
-   * Activates a runtime environment and triggers an initial health check.
+   * Activates a runtime environment with specified execution mode and egress posture settings.
    */
   export interface Params {
+    readonly activatedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +111,11 @@ export namespace activateRuntimeEnvironment {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isHealthy: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastHealthCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pythonVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace activateRuntimeEnvironment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activates a runtime environment and triggers an initial health check.
+     * Activates a runtime environment with specified execution mode and egress posture settings.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateRuntimeEnvironment.Params,
@@ -124,28 +140,30 @@ export namespace activateRuntimeEnvironment {
 }
 
 /**
- * Activates a runtime environment and triggers an initial health check.
+ * Activates a runtime environment with specified execution mode and egress posture settings.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} activatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} environmentName
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isHealthy
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHealthCheck]
- * @param {ActionParam.PrimitiveType<"string">} pythonVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateRuntimeEnvironment extends ActionDefinition<activateRuntimeEnvironment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateRuntimeEnvironment';
-    description: 'Activates a runtime environment and triggers an initial health check.';
+    description: 'Activates a runtime environment with specified execution mode and egress posture settings.';
     displayName: 'Activate Runtime Environment';
     modifiedEntities: {
       RuntimeEnvironment: {

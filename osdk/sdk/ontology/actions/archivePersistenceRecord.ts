@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace archivePersistenceRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    archivedAt: {
+      displayName: 'ArchivedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    checksumDigest: {
+      displayName: 'ChecksumDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,23 +59,35 @@ export namespace archivePersistenceRecord {
       nullable: false;
       type: 'string';
     };
-    operationType: {
-      displayName: 'OperationType';
+    isArchived: {
+      displayName: 'IsArchived';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordType: {
+      displayName: 'RecordType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recordCount: {
-      displayName: 'RecordCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    retentionDays: {
+      displayName: 'RetentionDays';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
-    };
-    storageProfileId: {
-      displayName: 'StorageProfileId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +104,14 @@ export namespace archivePersistenceRecord {
   };
 
   /**
-   * Marks a persistence record as archived and transitions it out of active storage.
+   * Archives a persistence record, computing the integrity checksum and setting the archival timestamp.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly archivedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checksumDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +123,15 @@ export namespace archivePersistenceRecord {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly operationType: ActionParam.PrimitiveType<'string'>;
+    readonly isArchived: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageProfileId: ActionParam.PrimitiveType<'string'>;
+    readonly recordType: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly retentionDays?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace archivePersistenceRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a persistence record as archived and transitions it out of active storage.
+     * Archives a persistence record, computing the integrity checksum and setting the archival timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: archivePersistenceRecord.Params,
@@ -124,28 +156,32 @@ export namespace archivePersistenceRecord {
 }
 
 /**
- * Marks a persistence record as archived and transitions it out of active storage.
+ * Archives a persistence record, computing the integrity checksum and setting the archival timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} archivedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [checksumDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} operationType
- * @param {ActionParam.PrimitiveType<"integer">} recordCount
- * @param {ActionParam.PrimitiveType<"string">} storageProfileId
+ * @param {ActionParam.PrimitiveType<"boolean">} isArchived
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} recordType
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [retentionDays]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface archivePersistenceRecord extends ActionDefinition<archivePersistenceRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'archivePersistenceRecord';
-    description: 'Marks a persistence record as archived and transitions it out of active storage.';
+    description: 'Archives a persistence record, computing the integrity checksum and setting the archival timestamp.';
     displayName: 'Archive Persistence Record';
     modifiedEntities: {
       PersistenceRecord: {

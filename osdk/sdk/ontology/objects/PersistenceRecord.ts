@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StorageProfile } from './StorageProfile.js';
-import type { RuntimeEnvironment } from './RuntimeEnvironment.js';
+import type { OrganismSpecimen } from './OrganismSpecimen.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,45 @@ import type {
 
 export namespace PersistenceRecord {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'archivedAt'
+    | 'canonicalTargetId'
+    | 'checksumDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'operationType'
-    | 'recordCount'
-    | 'storageProfileId'
+    | 'isArchived'
+    | 'ontologyVerificationState'
+    | 'recordType'
+    | 'repositoryAnchorId'
+    | 'retentionDays'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly persistenceRecords: StorageProfile.ObjectSet;
-    readonly persistenceRecordsViaRunsInEnvironment: RuntimeEnvironment.ObjectSet;
+    readonly specimen: $SingleLinkAccessor<OrganismSpecimen>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'ArchivedAt'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly archivedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChecksumDigest'
+     */
+    readonly checksumDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +89,33 @@ export namespace PersistenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'OperationType'
+     *   display name: 'IsArchived'
      */
-    readonly operationType: $PropType['string'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageProfileId'
+     *   display name: 'RecordType'
      */
-    readonly storageProfileId: $PropType['string'] | undefined;
+    readonly recordType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetentionDays'
+     */
+    readonly retentionDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +158,7 @@ export interface PersistenceRecord extends $ObjectTypeDefinition {
     strictProps: PersistenceRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PersistenceRecord';
-    description: 'Record of data persistence operations and storage state for organism data.';
+    description: 'Record of data persistence operations and archival events for organism specimens and genomic profiles.';
     displayName: 'Persistence Record';
     icon: {
       type: 'blueprint';
@@ -141,14 +167,13 @@ export interface PersistenceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      persistenceRecords: $ObjectMetadata.Link<StorageProfile, true>;
-      persistenceRecordsViaRunsInEnvironment: $ObjectMetadata.Link<RuntimeEnvironment, true>;
+      specimen: $ObjectMetadata.Link<OrganismSpecimen, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +182,21 @@ export interface PersistenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'ArchivedAt'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      archivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChecksumDigest'
+       */
+      checksumDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +230,33 @@ export interface PersistenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OperationType'
+       *   display name: 'IsArchived'
        */
-      operationType: $PropertyDef<'string', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordCount'
+       *   display name: 'OntologyVerificationState'
        */
-      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageProfileId'
+       *   display name: 'RecordType'
        */
-      storageProfileId: $PropertyDef<'string', 'nullable', 'single'>;
+      recordType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetentionDays'
+       */
+      retentionDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

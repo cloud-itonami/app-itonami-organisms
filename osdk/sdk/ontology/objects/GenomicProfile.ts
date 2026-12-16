@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OrganismSpecimen } from './OrganismSpecimen.js';
-import type { StorageProfile } from './StorageProfile.js';
+import type { RuntimeEnvironment } from './RuntimeEnvironment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +18,23 @@ import type {
 
 export namespace GenomicProfile {
   export type PropertyKeys =
-    | 'assemblyQualityScore'
+    | 'canonicalTargetId'
     | 'coverageDepth'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isVerified'
     | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sequencingMethod'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly genomicProfiles: StorageProfile.ObjectSet;
+    readonly runtimeEnvironments: RuntimeEnvironment.ObjectSet;
     readonly specimen: $SingleLinkAccessor<OrganismSpecimen>;
   }
 
@@ -39,9 +42,9 @@ export namespace GenomicProfile {
     /**
      *   property status: active
      *
-     *   display name: 'AssemblyQualityScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assemblyQualityScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +84,27 @@ export namespace GenomicProfile {
     /**
      *   property status: active
      *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LastUpdated'
      */
     readonly lastUpdated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface GenomicProfile extends $ObjectTypeDefinition {
     strictProps: GenomicProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GenomicProfile';
-    description: 'Sequencing and genomic data profile associated with an organism specimen.';
+    description: 'Genomic sequencing and analysis profile associated with an organism specimen.';
     displayName: 'Genomic Profile';
     icon: {
       type: 'blueprint';
@@ -141,13 +162,13 @@ export interface GenomicProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      genomicProfiles: $ObjectMetadata.Link<StorageProfile, true>;
+      runtimeEnvironments: $ObjectMetadata.Link<RuntimeEnvironment, true>;
       specimen: $ObjectMetadata.Link<OrganismSpecimen, false>;
     };
     pluralDisplayName: '';
@@ -157,9 +178,9 @@ export interface GenomicProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssemblyQualityScore'
+       *   display name: 'CanonicalTargetId'
        */
-      assemblyQualityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +220,27 @@ export interface GenomicProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LastUpdated'
        */
       lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

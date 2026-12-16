@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GenomicProfile } from './GenomicProfile.js';
 import type { RepositoryContract } from './RepositoryContract.js';
+import type { PersistenceRecord } from './PersistenceRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +21,43 @@ import type {
 
 export namespace OrganismSpecimen {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'collectionDate'
-    | 'commonName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'genomicDepth'
     | 'governanceStatus'
-    | 'isActive'
-    | 'kingdom'
-    | 'taxonomicName'
+    | 'isArchived'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'specimenName'
+    | 'taxonomicClass'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly genomicProfiles: GenomicProfile.ObjectSet;
-    readonly governedSpecimens: RepositoryContract.ObjectSet;
+    readonly persistenceRecords: PersistenceRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly repositoryContract: $SingleLinkAccessor<RepositoryContract>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly collectionDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CommonName'
+     *   display name: 'CollectionDate'
      */
-    readonly commonName: $PropType['string'] | undefined;
+    readonly collectionDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +85,45 @@ export namespace OrganismSpecimen {
     /**
      *   property status: active
      *
+     *   display name: 'GenomicDepth'
+     */
+    readonly genomicDepth: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsArchived'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Kingdom'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kingdom: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaxonomicName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly taxonomicName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpecimenName'
+     */
+    readonly specimenName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaxonomicClass'
+     */
+    readonly taxonomicClass: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +166,7 @@ export interface OrganismSpecimen extends $ObjectTypeDefinition {
     strictProps: OrganismSpecimen.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OrganismSpecimen';
-    description: 'A biological specimen registered in the Itonami repository for tracking and analysis.';
+    description: 'A registered biological specimen record within the Itonami organism repository, representing a unique biological entity under governance.';
     displayName: 'Organism Specimen';
     icon: {
       type: 'blueprint';
@@ -148,14 +175,17 @@ export interface OrganismSpecimen extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       genomicProfiles: $ObjectMetadata.Link<GenomicProfile, true>;
-      governedSpecimens: $ObjectMetadata.Link<RepositoryContract, true>;
+      persistenceRecords: $ObjectMetadata.Link<PersistenceRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      repositoryContract: $ObjectMetadata.Link<RepositoryContract, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +194,15 @@ export interface OrganismSpecimen extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionDate'
+       *   display name: 'CanonicalTargetId'
        */
-      collectionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CommonName'
+       *   display name: 'CollectionDate'
        */
-      commonName: $PropertyDef<'string', 'nullable', 'single'>;
+      collectionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +230,45 @@ export interface OrganismSpecimen extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GenomicDepth'
+       */
+      genomicDepth: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsArchived'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Kingdom'
+       *   display name: 'OntologyVerificationState'
        */
-      kingdom: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaxonomicName'
+       *   display name: 'RepositoryAnchorId'
        */
-      taxonomicName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpecimenName'
+       */
+      specimenName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaxonomicClass'
+       */
+      taxonomicClass: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

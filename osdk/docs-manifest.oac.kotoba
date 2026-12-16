@@ -1,0 +1,12 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-organisms
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamiorganisms.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-organisms")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 0)
+  (:full-text-held false)
+
+)
