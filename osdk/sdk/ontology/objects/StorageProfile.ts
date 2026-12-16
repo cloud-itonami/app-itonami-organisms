@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PersistenceRecord } from './PersistenceRecord.js';
-import type { GenomicProfile } from './GenomicProfile.js';
+import type { RuntimeEnvironment } from './RuntimeEnvironment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,39 @@ import type {
 
 export namespace StorageProfile {
   export type PropertyKeys =
-    | 'backendType'
-    | 'compressionEnabled'
+    | 'canonicalTargetId'
+    | 'capacityBytes'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastModified'
-    | 'retentionDays'
+    | 'isRotated'
+    | 'lastRotation'
+    | 'ontologyVerificationState'
+    | 'profileName'
+    | 'repositoryAnchorId'
+    | 'storageTier'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly storageProfile: $SingleLinkAccessor<PersistenceRecord>;
-    readonly storageProfileRef5: $SingleLinkAccessor<GenomicProfile>;
+    readonly runtimeEnvironment: $SingleLinkAccessor<RuntimeEnvironment>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BackendType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly backendType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompressionEnabled'
+     *   display name: 'CapacityBytes'
      */
-    readonly compressionEnabled: $PropType['boolean'] | undefined;
+    readonly capacityBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +83,39 @@ export namespace StorageProfile {
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'IsRotated'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly isRotated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetentionDays'
+     *   display name: 'LastRotation'
      */
-    readonly retentionDays: $PropType['integer'] | undefined;
+    readonly lastRotation: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProfileName'
+     */
+    readonly profileName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageTier'
+     */
+    readonly storageTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +158,7 @@ export interface StorageProfile extends $ObjectTypeDefinition {
     strictProps: StorageProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StorageProfile';
-    description: 'Configuration profile defining storage backend and parameters for organism data.';
+    description: 'Storage configuration profile defining persistence and archival parameters for organism data.';
     displayName: 'Storage Profile';
     icon: {
       type: 'blueprint';
@@ -141,14 +167,13 @@ export interface StorageProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      storageProfile: $ObjectMetadata.Link<PersistenceRecord, false>;
-      storageProfileRef5: $ObjectMetadata.Link<GenomicProfile, false>;
+      runtimeEnvironment: $ObjectMetadata.Link<RuntimeEnvironment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +182,15 @@ export interface StorageProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BackendType'
+       *   display name: 'CanonicalTargetId'
        */
-      backendType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompressionEnabled'
+       *   display name: 'CapacityBytes'
        */
-      compressionEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      capacityBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +224,39 @@ export interface StorageProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'IsRotated'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isRotated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetentionDays'
+       *   display name: 'LastRotation'
        */
-      retentionDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastRotation: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProfileName'
+       */
+      profileName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageTier'
+       */
+      storageTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

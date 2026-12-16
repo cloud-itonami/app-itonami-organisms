@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-runtime-environment": {
       "apiName": "activate-runtime-environment",
-      "description": "Activates a runtime environment and triggers an initial health check.",
+      "description": "Activates a runtime environment with specified execution mode and egress posture settings.",
       "displayName": "Activate Runtime Environment",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,31 +127,31 @@
             }
           }
         },
-        "isHealthy": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsHealthy",
+          "displayName": "IsActive",
           "required": true,
           "typeClasses": []
         },
-        "lastHealthCheck": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastHealthCheck",
-          "required": false,
-          "typeClasses": []
-        },
-        "pythonVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PythonVersion",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +178,7 @@
     },
     "archive-persistence-record": {
       "apiName": "archive-persistence-record",
-      "description": "Marks a persistence record as archived and transitions it out of active storage.",
+      "description": "Archives a persistence record, computing the integrity checksum and setting the archival timestamp.",
       "displayName": "Archive Persistence Record",
       "operations": [
         {
@@ -169,12 +187,30 @@
         }
       ],
       "parameters": {
-        "completedAt": {
+        "archivedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CompletedAt",
+          "displayName": "ArchivedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "checksumDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChecksumDigest",
           "required": false,
           "typeClasses": []
         },
@@ -267,31 +303,49 @@
             }
           }
         },
-        "operationType": {
+        "isArchived": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsArchived",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OperationType",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RecordType",
           "required": true,
           "typeClasses": []
         },
-        "recordCount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retentionDays": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "RecordCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "storageProfileId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "StorageProfileId",
-          "required": true,
+          "displayName": "RetentionDays",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -318,7 +372,7 @@
     },
     "deprecate-repository-contract": {
       "apiName": "deprecate-repository-contract",
-      "description": "Marks a repository contract as deprecated and schedules its retirement.",
+      "description": "Marks a repository contract as deprecated and records the deprecation timestamp.",
       "displayName": "Deprecate Repository Contract",
       "operations": [
         {
@@ -327,12 +381,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "contractName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ContractName",
+          "required": true,
+          "typeClasses": []
+        },
+        "contractVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContractVersion",
           "required": true,
           "typeClasses": []
         },
@@ -345,12 +417,12 @@
           "required": true,
           "typeClasses": []
         },
-        "effectiveDate": {
+        "deprecatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EffectiveDate",
+          "displayName": "DeprecatedAt",
           "required": false,
           "typeClasses": []
         },
@@ -399,6 +471,15 @@
             }
           }
         },
+        "governanceLevel": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "GovernanceLevel",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -434,13 +515,31 @@
             }
           }
         },
-        "isActive": {
+        "isDeprecated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsDeprecated",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -460,15 +559,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "version": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Version",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.deprecate-repository-contract",
@@ -476,7 +566,7 @@
     },
     "register-organism-specimen": {
       "apiName": "register-organism-specimen",
-      "description": "Registers a new biological specimen into the Itonami organism registry with taxonomic metadata.",
+      "description": "Registers a new biological specimen into the Itonami organism repository with taxonomic classification and collection metadata.",
       "displayName": "Register Organism Specimen",
       "operations": [
         {
@@ -485,21 +575,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "collectionDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CollectionDate",
-          "required": false,
-          "typeClasses": []
-        },
-        "commonName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CommonName",
           "required": true,
           "typeClasses": []
         },
@@ -557,6 +647,15 @@
             }
           }
         },
+        "genomicDepth": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "GenomicDepth",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -592,30 +691,48 @@
             }
           }
         },
-        "isActive": {
+        "isArchived": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsArchived",
           "required": false,
           "typeClasses": []
         },
-        "kingdom": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Kingdom",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "specimenName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SpecimenName",
           "required": true,
           "typeClasses": []
         },
-        "taxonomicName": {
+        "taxonomicClass": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TaxonomicName",
+          "displayName": "TaxonomicClass",
           "required": true,
           "typeClasses": []
         },
@@ -643,7 +760,7 @@
     },
     "rotate-storage-profile": {
       "apiName": "rotate-storage-profile",
-      "description": "Updates storage backend configuration and increments the profile version.",
+      "description": "Initiates a rotation of the storage profile to a new storage tier or capacity configuration.",
       "displayName": "Rotate Storage Profile",
       "operations": [
         {
@@ -652,21 +769,21 @@
         }
       ],
       "parameters": {
-        "backendType": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BackendType",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "compressionEnabled": {
+        "capacityBytes": {
           "dataType": {
-            "type": "boolean"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "CompressionEnabled",
+          "displayName": "CapacityBytes",
           "required": true,
           "typeClasses": []
         },
@@ -759,21 +876,57 @@
             }
           }
         },
-        "lastModified": {
+        "isRotated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRotated",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastRotation": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "LastRotation",
           "required": false,
           "typeClasses": []
         },
-        "retentionDays": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RetentionDays",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "profileName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProfileName",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "storageTier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StorageTier",
           "required": true,
           "typeClasses": []
         },
@@ -801,7 +954,7 @@
     },
     "update-genomic-profile": {
       "apiName": "update-genomic-profile",
-      "description": "Updates sequencing metrics and quality scores for an existing genomic profile.",
+      "description": "Updates the sequencing method, coverage depth, and validation digest of an existing genomic profile.",
       "displayName": "Update Genomic Profile",
       "operations": [
         {
@@ -810,13 +963,13 @@
         }
       ],
       "parameters": {
-        "assemblyQualityScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AssemblyQualityScore",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "coverageDepth": {
@@ -917,12 +1070,39 @@
             }
           }
         },
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
+          "required": true,
+          "typeClasses": []
+        },
         "lastUpdated": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "LastUpdated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -960,117 +1140,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-organisms under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "GenomicProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1083,16 +1255,16 @@
           "cardinality": "ONE",
           "displayName": "specimen",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OrganismSpecimen.has-genomic-profile.GenomicProfile",
+          "linkTypeRid": "ri.OrganismSpecimen.specimen-has-genomic-profile.GenomicProfile",
           "objectTypeApiName": "OrganismSpecimen",
           "status": "ACTIVE"
         },
         {
-          "apiName": "genomicProfiles",
+          "apiName": "runtimeEnvironments",
           "cardinality": "MANY",
-          "displayName": "genomicProfiles",
-          "linkTypeRid": "ri.GenomicProfile.stores-in-profile.StorageProfile",
-          "objectTypeApiName": "StorageProfile",
+          "displayName": "runtimeEnvironments",
+          "linkTypeRid": "ri.GenomicProfile.genomic-profile-runs-in-environment.RuntimeEnvironment",
+          "objectTypeApiName": "RuntimeEnvironment",
           "status": "ACTIVE"
         }
       ],
@@ -1100,7 +1272,7 @@
         "aliases": [],
         "apiName": "GenomicProfile",
         "datasources": [],
-        "description": "Sequencing and genomic data profile associated with an organism specimen.",
+        "description": "Genomic sequencing and analysis profile associated with an organism specimen.",
         "displayName": "Genomic Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1110,12 +1282,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assemblyQualityScore": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AssemblyQualityScore",
-            "rid": "ri.GenomicProfile.assemblyQualityScore",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GenomicProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1194,12 +1366,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsVerified",
+            "rid": "ri.GenomicProfile.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lastUpdated": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "LastUpdated",
             "rid": "ri.GenomicProfile.lastUpdated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GenomicProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GenomicProfile.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1252,7 +1460,7 @@
     "OrganismSpecimen": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1264,16 +1472,43 @@
           "apiName": "genomicProfiles",
           "cardinality": "MANY",
           "displayName": "genomicProfiles",
-          "linkTypeRid": "ri.OrganismSpecimen.has-genomic-profile.GenomicProfile",
+          "linkTypeRid": "ri.OrganismSpecimen.specimen-has-genomic-profile.GenomicProfile",
           "objectTypeApiName": "GenomicProfile",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governedSpecimens",
-          "cardinality": "MANY",
-          "displayName": "governedSpecimens",
-          "linkTypeRid": "ri.OrganismSpecimen.governed-by-contract.RepositoryContract",
+          "apiName": "repositoryContract",
+          "cardinality": "ONE",
+          "displayName": "repositoryContract",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RepositoryContract.repository-contract-governs-specimen.OrganismSpecimen",
           "objectTypeApiName": "RepositoryContract",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "persistenceRecords",
+          "cardinality": "MANY",
+          "displayName": "persistenceRecords",
+          "linkTypeRid": "ri.OrganismSpecimen.specimen-has-persistence-record.PersistenceRecord",
+          "objectTypeApiName": "PersistenceRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-organisms-to-repository-anchor.OrganismSpecimen",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-organisms-to-canonical-parent.OrganismSpecimen",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1281,7 +1516,7 @@
         "aliases": [],
         "apiName": "OrganismSpecimen",
         "datasources": [],
-        "description": "A biological specimen registered in the Itonami repository for tracking and analysis.",
+        "description": "A registered biological specimen record within the Itonami organism repository, representing a unique biological entity under governance.",
         "displayName": "Organism Specimen",
         "icon": {
           "color": "#2D72D2",
@@ -1291,24 +1526,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "collectionDate": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CollectionDate",
-            "rid": "ri.OrganismSpecimen.collectionDate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OrganismSpecimen.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "commonName": {
+          "collectionDate": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "CommonName",
-            "rid": "ri.OrganismSpecimen.commonName",
+            "displayName": "CollectionDate",
+            "rid": "ri.OrganismSpecimen.collectionDate",
             "status": {
               "type": "active"
             },
@@ -1363,6 +1598,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "genomicDepth": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "GenomicDepth",
+            "rid": "ri.OrganismSpecimen.genomicDepth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1375,36 +1622,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isArchived": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.OrganismSpecimen.isActive",
+            "displayName": "IsArchived",
+            "rid": "ri.OrganismSpecimen.isArchived",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "kingdom": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Kingdom",
-            "rid": "ri.OrganismSpecimen.kingdom",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OrganismSpecimen.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taxonomicName": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TaxonomicName",
-            "rid": "ri.OrganismSpecimen.taxonomicName",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OrganismSpecimen.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "specimenName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SpecimenName",
+            "rid": "ri.OrganismSpecimen.specimenName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taxonomicClass": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TaxonomicClass",
+            "rid": "ri.OrganismSpecimen.taxonomicClass",
             "status": {
               "type": "active"
             },
@@ -1445,7 +1716,7 @@
     "PersistenceRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1454,19 +1725,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "persistenceRecords",
-          "cardinality": "MANY",
-          "displayName": "persistenceRecords",
-          "linkTypeRid": "ri.PersistenceRecord.uses-storage-profile.StorageProfile",
-          "objectTypeApiName": "StorageProfile",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "persistenceRecordsViaRunsInEnvironment",
-          "cardinality": "MANY",
-          "displayName": "persistenceRecordsViaRunsInEnvironment",
-          "linkTypeRid": "ri.PersistenceRecord.runs-in-environment.RuntimeEnvironment",
-          "objectTypeApiName": "RuntimeEnvironment",
+          "apiName": "specimen",
+          "cardinality": "ONE",
+          "displayName": "specimen",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OrganismSpecimen.specimen-has-persistence-record.PersistenceRecord",
+          "objectTypeApiName": "OrganismSpecimen",
           "status": "ACTIVE"
         }
       ],
@@ -1474,7 +1738,7 @@
         "aliases": [],
         "apiName": "PersistenceRecord",
         "datasources": [],
-        "description": "Record of data persistence operations and storage state for organism data.",
+        "description": "Record of data persistence operations and archival events for organism specimens and genomic profiles.",
         "displayName": "Persistence Record",
         "icon": {
           "color": "#2D72D2",
@@ -1484,12 +1748,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completedAt": {
+          "archivedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CompletedAt",
-            "rid": "ri.PersistenceRecord.completedAt",
+            "displayName": "ArchivedAt",
+            "rid": "ri.PersistenceRecord.archivedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PersistenceRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checksumDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChecksumDigest",
+            "rid": "ri.PersistenceRecord.checksumDigest",
             "status": {
               "type": "active"
             },
@@ -1556,36 +1844,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "operationType": {
+          "isArchived": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "OperationType",
-            "rid": "ri.PersistenceRecord.operationType",
+            "displayName": "IsArchived",
+            "rid": "ri.PersistenceRecord.isArchived",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordCount": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PersistenceRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RecordType",
+            "rid": "ri.PersistenceRecord.recordType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PersistenceRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retentionDays": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RecordCount",
-            "rid": "ri.PersistenceRecord.recordCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "storageProfileId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "StorageProfileId",
-            "rid": "ri.PersistenceRecord.storageProfileId",
+            "displayName": "RetentionDays",
+            "rid": "ri.PersistenceRecord.retentionDays",
             "status": {
               "type": "active"
             },
@@ -1626,7 +1938,7 @@
     "RepositoryContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1635,11 +1947,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingContract",
-          "cardinality": "ONE",
-          "displayName": "governingContract",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OrganismSpecimen.governed-by-contract.RepositoryContract",
+          "apiName": "specimens",
+          "cardinality": "MANY",
+          "displayName": "specimens",
+          "linkTypeRid": "ri.RepositoryContract.repository-contract-governs-specimen.OrganismSpecimen",
           "objectTypeApiName": "OrganismSpecimen",
           "status": "ACTIVE"
         }
@@ -1648,7 +1959,7 @@
         "aliases": [],
         "apiName": "RepositoryContract",
         "datasources": [],
-        "description": "Formal contract definition governing data exchange and behavior within the repository.",
+        "description": "Governance contract defining the scope, obligations, and lifecycle of a repository within the Itonami platform.",
         "displayName": "Repository Contract",
         "icon": {
           "color": "#2D72D2",
@@ -1658,12 +1969,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RepositoryContract.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "contractName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ContractName",
             "rid": "ri.RepositoryContract.contractName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contractVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContractVersion",
+            "rid": "ri.RepositoryContract.contractVersion",
             "status": {
               "type": "active"
             },
@@ -1682,12 +2017,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectiveDate": {
+          "deprecatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EffectiveDate",
-            "rid": "ri.RepositoryContract.effectiveDate",
+            "displayName": "DeprecatedAt",
+            "rid": "ri.RepositoryContract.deprecatedAt",
             "status": {
               "type": "active"
             },
@@ -1730,6 +2065,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "governanceLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "GovernanceLevel",
+            "rid": "ri.RepositoryContract.governanceLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1742,12 +2089,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isDeprecated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.RepositoryContract.isActive",
+            "displayName": "IsDeprecated",
+            "rid": "ri.RepositoryContract.isDeprecated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RepositoryContract.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RepositoryContract.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1777,18 +2148,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "version": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Version",
-            "rid": "ri.RepositoryContract.version",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.RepositoryContract",
@@ -1800,7 +2159,7 @@
     "RuntimeEnvironment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1809,12 +2168,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "runtimeEnvironment",
+          "apiName": "genomicProfile",
           "cardinality": "ONE",
-          "displayName": "runtimeEnvironment",
+          "displayName": "genomicProfile",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PersistenceRecord.runs-in-environment.RuntimeEnvironment",
-          "objectTypeApiName": "PersistenceRecord",
+          "linkTypeRid": "ri.GenomicProfile.genomic-profile-runs-in-environment.RuntimeEnvironment",
+          "objectTypeApiName": "GenomicProfile",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "storageProfiles",
+          "cardinality": "MANY",
+          "displayName": "storageProfiles",
+          "linkTypeRid": "ri.RuntimeEnvironment.runtime-environment-uses-storage.StorageProfile",
+          "objectTypeApiName": "StorageProfile",
           "status": "ACTIVE"
         }
       ],
@@ -1822,7 +2189,7 @@
         "aliases": [],
         "apiName": "RuntimeEnvironment",
         "datasources": [],
-        "description": "Execution environment configuration and state for the Itonami runtime.",
+        "description": "Activated runtime environment configuration governing organism processing and execution.",
         "displayName": "Runtime Environment",
         "icon": {
           "color": "#2D72D2",
@@ -1832,6 +2199,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.RuntimeEnvironment.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RuntimeEnvironment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1904,36 +2295,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isHealthy": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsHealthy",
-            "rid": "ri.RuntimeEnvironment.isHealthy",
+            "displayName": "IsActive",
+            "rid": "ri.RuntimeEnvironment.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHealthCheck": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastHealthCheck",
-            "rid": "ri.RuntimeEnvironment.lastHealthCheck",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "pythonVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PythonVersion",
-            "rid": "ri.RuntimeEnvironment.pythonVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RuntimeEnvironment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RuntimeEnvironment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1974,7 +2365,7 @@
     "StorageProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1983,21 +2374,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "storageProfile",
+          "apiName": "runtimeEnvironment",
           "cardinality": "ONE",
-          "displayName": "storageProfile",
+          "displayName": "runtimeEnvironment",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PersistenceRecord.uses-storage-profile.StorageProfile",
-          "objectTypeApiName": "PersistenceRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "storageProfileRef5",
-          "cardinality": "ONE",
-          "displayName": "storageProfileRef5",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GenomicProfile.stores-in-profile.StorageProfile",
-          "objectTypeApiName": "GenomicProfile",
+          "linkTypeRid": "ri.RuntimeEnvironment.runtime-environment-uses-storage.StorageProfile",
+          "objectTypeApiName": "RuntimeEnvironment",
           "status": "ACTIVE"
         }
       ],
@@ -2005,7 +2387,7 @@
         "aliases": [],
         "apiName": "StorageProfile",
         "datasources": [],
-        "description": "Configuration profile defining storage backend and parameters for organism data.",
+        "description": "Storage configuration profile defining persistence and archival parameters for organism data.",
         "displayName": "Storage Profile",
         "icon": {
           "color": "#2D72D2",
@@ -2015,24 +2397,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "backendType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BackendType",
-            "rid": "ri.StorageProfile.backendType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StorageProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compressionEnabled": {
+          "capacityBytes": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "CompressionEnabled",
-            "rid": "ri.StorageProfile.compressionEnabled",
+            "displayName": "CapacityBytes",
+            "rid": "ri.StorageProfile.capacityBytes",
             "status": {
               "type": "active"
             },
@@ -2099,24 +2481,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "isRotated": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastModified",
-            "rid": "ri.StorageProfile.lastModified",
+            "displayName": "IsRotated",
+            "rid": "ri.StorageProfile.isRotated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retentionDays": {
+          "lastRotation": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "RetentionDays",
-            "rid": "ri.StorageProfile.retentionDays",
+            "displayName": "LastRotation",
+            "rid": "ri.StorageProfile.lastRotation",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StorageProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "profileName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProfileName",
+            "rid": "ri.StorageProfile.profileName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StorageProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storageTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StorageTier",
+            "rid": "ri.StorageProfile.storageTier",
             "status": {
               "type": "active"
             },
@@ -2153,54 +2583,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiOrganismsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiOrganismsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-organisms-to-repository-anchor.OrganismSpecimen",
+          "objectTypeApiName": "OrganismSpecimen",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiOrganismsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiOrganismsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-organisms-to-canonical-parent.OrganismSpecimen",
+          "objectTypeApiName": "OrganismSpecimen",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOrganisms",
-    "description": "Ontology for tracking biological organism specimens, their genomic profiles, and persistence lifecycle within the Itonami cloud platform.",
-    "displayName": "Itonami Organism Registry",
+    "description": "Governed ontology for managing biological specimen records, genomic profiles, runtime environments, storage profiles, repository contracts, and persistence records within the Itonami organism platform",
+    "displayName": "Itonami Organisms Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-organisms-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

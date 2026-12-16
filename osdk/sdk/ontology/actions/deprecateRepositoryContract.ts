@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deprecateRepositoryContract {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     contractName: {
       displayName: 'ContractName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    contractVersion: {
+      displayName: 'ContractVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -23,8 +35,8 @@ export namespace deprecateRepositoryContract {
       nullable: false;
       type: 'timestamp';
     };
-    effectiveDate: {
-      displayName: 'EffectiveDate';
+    deprecatedAt: {
+      displayName: 'DeprecatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -47,17 +59,35 @@ export namespace deprecateRepositoryContract {
       nullable: false;
       type: 'string';
     };
+    governanceLevel: {
+      displayName: 'GovernanceLevel';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isDeprecated: {
+      displayName: 'IsDeprecated';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,23 +101,21 @@ export namespace deprecateRepositoryContract {
       nullable: false;
       type: 'string';
     };
-    version: {
-      displayName: 'Version';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Marks a repository contract as deprecated and schedules its retirement.
+   * Marks a repository contract as deprecated and records the deprecation timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly contractName: ActionParam.PrimitiveType<'string'>;
+
+    readonly contractVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectiveDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deprecatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,21 +123,25 @@ export namespace deprecateRepositoryContract {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly governanceLevel?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isDeprecated: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly version: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a repository contract as deprecated and schedules its retirement.
+     * Marks a repository contract as deprecated and records the deprecation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deprecateRepositoryContract.Params,
@@ -124,28 +156,32 @@ export namespace deprecateRepositoryContract {
 }
 
 /**
- * Marks a repository contract as deprecated and schedules its retirement.
+ * Marks a repository contract as deprecated and records the deprecation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} contractName
+ * @param {ActionParam.PrimitiveType<"string">} contractVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deprecatedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [governanceLevel]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeprecated
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} version
  */
 export interface deprecateRepositoryContract extends ActionDefinition<deprecateRepositoryContract.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deprecateRepositoryContract';
-    description: 'Marks a repository contract as deprecated and schedules its retirement.';
+    description: 'Marks a repository contract as deprecated and records the deprecation timestamp.';
     displayName: 'Deprecate Repository Contract';
     modifiedEntities: {
       RepositoryContract: {

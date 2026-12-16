@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerOrganismSpecimen {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     collectionDate: {
       displayName: 'CollectionDate';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    commonName: {
-      displayName: 'CommonName';
-      multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,26 +47,44 @@ export namespace registerOrganismSpecimen {
       nullable: false;
       type: 'string';
     };
+    genomicDepth: {
+      displayName: 'GenomicDepth';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isArchived: {
+      displayName: 'IsArchived';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    kingdom: {
-      displayName: 'Kingdom';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    specimenName: {
+      displayName: 'SpecimenName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    taxonomicName: {
-      displayName: 'TaxonomicName';
+    taxonomicClass: {
+      displayName: 'TaxonomicClass';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +104,12 @@ export namespace registerOrganismSpecimen {
   };
 
   /**
-   * Registers a new biological specimen into the Itonami organism registry with taxonomic metadata.
+   * Registers a new biological specimen into the Itonami organism repository with taxonomic classification and collection metadata.
    */
   export interface Params {
-    readonly collectionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly commonName: ActionParam.PrimitiveType<'string'>;
+    readonly collectionDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +119,19 @@ export namespace registerOrganismSpecimen {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly genomicDepth?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isArchived?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly kingdom: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taxonomicName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly specimenName: ActionParam.PrimitiveType<'string'>;
+
+    readonly taxonomicClass: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerOrganismSpecimen {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new biological specimen into the Itonami organism registry with taxonomic metadata.
+     * Registers a new biological specimen into the Itonami organism repository with taxonomic classification and collection metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerOrganismSpecimen.Params,
@@ -132,29 +156,32 @@ export namespace registerOrganismSpecimen {
 }
 
 /**
- * Registers a new biological specimen into the Itonami organism registry with taxonomic metadata.
+ * Registers a new biological specimen into the Itonami organism repository with taxonomic classification and collection metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [collectionDate]
- * @param {ActionParam.PrimitiveType<"string">} commonName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} collectionDate
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"double">} [genomicDepth]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} kingdom
- * @param {ActionParam.PrimitiveType<"string">} taxonomicName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isArchived]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} specimenName
+ * @param {ActionParam.PrimitiveType<"string">} taxonomicClass
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerOrganismSpecimen extends ActionDefinition<registerOrganismSpecimen.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerOrganismSpecimen';
-    description: 'Registers a new biological specimen into the Itonami organism registry with taxonomic metadata.';
+    description: 'Registers a new biological specimen into the Itonami organism repository with taxonomic classification and collection metadata.';
     displayName: 'Register Organism Specimen';
     modifiedEntities: {
       OrganismSpecimen: {

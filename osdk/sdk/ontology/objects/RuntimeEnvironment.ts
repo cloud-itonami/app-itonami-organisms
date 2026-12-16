@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PersistenceRecord } from './PersistenceRecord.js';
+import type { GenomicProfile } from './GenomicProfile.js';
+import type { StorageProfile } from './StorageProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,38 @@ import type {
 
 export namespace RuntimeEnvironment {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'environmentName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isHealthy'
-    | 'lastHealthCheck'
-    | 'pythonVersion'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly runtimeEnvironment: $SingleLinkAccessor<PersistenceRecord>;
+    readonly genomicProfile: $SingleLinkAccessor<GenomicProfile>;
+    readonly storageProfiles: StorageProfile.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +89,21 @@ export namespace RuntimeEnvironment {
     /**
      *   property status: active
      *
-     *   display name: 'IsHealthy'
+     *   display name: 'IsActive'
      */
-    readonly isHealthy: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHealthCheck'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PythonVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pythonVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +146,7 @@ export interface RuntimeEnvironment extends $ObjectTypeDefinition {
     strictProps: RuntimeEnvironment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RuntimeEnvironment';
-    description: 'Execution environment configuration and state for the Itonami runtime.';
+    description: 'Activated runtime environment configuration governing organism processing and execution.';
     displayName: 'Runtime Environment';
     icon: {
       type: 'blueprint';
@@ -139,18 +155,31 @@ export interface RuntimeEnvironment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      runtimeEnvironment: $ObjectMetadata.Link<PersistenceRecord, false>;
+      genomicProfile: $ObjectMetadata.Link<GenomicProfile, false>;
+      storageProfiles: $ObjectMetadata.Link<StorageProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +219,21 @@ export interface RuntimeEnvironment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHealthy'
+       *   display name: 'IsActive'
        */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHealthCheck'
+       *   display name: 'OntologyVerificationState'
        */
-      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PythonVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      pythonVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

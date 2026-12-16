@@ -17,23 +17,33 @@ import type {
 
 export namespace RepositoryContract {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'contractName'
+    | 'contractVersion'
     | 'createdAt'
-    | 'effectiveDate'
+    | 'deprecatedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'governanceLevel'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isDeprecated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'version';
+    | 'validationDigest';
 
   export interface Links {
-    readonly governingContract: $SingleLinkAccessor<OrganismSpecimen>;
+    readonly specimens: OrganismSpecimen.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,15 +53,21 @@ export namespace RepositoryContract {
     /**
      *   property status: active
      *
+     *   display name: 'ContractVersion'
+     */
+    readonly contractVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'DeprecatedAt'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly deprecatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +89,33 @@ export namespace RepositoryContract {
     /**
      *   property status: active
      *
+     *   display name: 'GovernanceLevel'
+     */
+    readonly governanceLevel: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsDeprecated'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isDeprecated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +128,6 @@ export namespace RepositoryContract {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Version'
-     */
-    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +158,7 @@ export interface RepositoryContract extends $ObjectTypeDefinition {
     strictProps: RepositoryContract.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RepositoryContract';
-    description: 'Formal contract definition governing data exchange and behavior within the repository.';
+    description: 'Governance contract defining the scope, obligations, and lifecycle of a repository within the Itonami platform.';
     displayName: 'Repository Contract';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface RepositoryContract extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingContract: $ObjectMetadata.Link<OrganismSpecimen, false>;
+      specimens: $ObjectMetadata.Link<OrganismSpecimen, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,15 +194,21 @@ export interface RepositoryContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ContractVersion'
+       */
+      contractVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
+       *   display name: 'DeprecatedAt'
        */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      deprecatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +230,33 @@ export interface RepositoryContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GovernanceLevel'
+       */
+      governanceLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsDeprecated'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeprecated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +269,6 @@ export interface RepositoryContract extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Version'
-       */
-      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.RepositoryContract';
     status: 'ACTIVE';
